@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumière | Modern Fine Dining</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Playfair Display (Serif) & Lato (Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Config & Styles -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            400: '#D4AF37',
+                            500: '#C5A028',
+                            600: '#B49020',
+                        },
+                        dark: {
+                            900: '#0a0a0a',
+                            800: '#121212',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Lato"', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'hero-pattern': "url('https://images.unsplash.com/photo-1514362545857-3bc16549766b?q=80&w=2670&auto=format&fit=crop')",
+                        'chef-pattern': "url('https://images.unsplash.com/photo-1577106263724-2c8e03bfe9cf?q=80&w=2670&auto=format&fit=crop')",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Animations */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .reveal-up.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Delay utilities for staggered animations */
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+
+        /* Luxury Underline Animation */
+        .hover-underline-animation {
+            display: inline-block;
+            position: relative;
+        }
+        .hover-underline-animation::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            transform: scaleX(0);
+            height: 1px;
+            bottom: 0;
+            left: 0;
+            background-color: #D4AF37;
+            transform-origin: bottom right;
+            transition: transform 0.4s cubic-bezier(0.86, 0, 0.07, 1);
+        }
+        .hover-underline-animation:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+
+        /* Hide scrollbar for gallery but allow scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Glassmorphism Classes */
+        .glass {
+            background: rgba(18, 18, 18, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body class="bg-dark-900 text-neutral-200 font-sans antialiased overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 py-6">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" class="text-2xl md:text-3xl font-serif font-bold tracking-widest text-white">
+                LUMIÈRE<span class="text-gold-400">.</span>
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center space-x-12 text-sm tracking-widest uppercase font-light">
+                <a href="#about" class="hover-underline-animation hover:text-gold-400 transition-colors">Story</a>
+                <a href="#menu" class="hover-underline-animation hover:text-gold-400 transition-colors">Menu</a>
+                <a href="#gallery" class="hover-underline-animation hover:text-gold-400 transition-colors">Gallery</a>
+                <a href="#reservation" class="px-6 py-2 border border-gold-400 text-gold-400 hover:bg-gold-400 hover:text-black transition-all duration-300">Reserve</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden text-white">
+                <i data-lucide="menu" class="w-8 h-8"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 z-40 bg-black/95 backdrop-blur-xl transform translate-x-full transition-transform duration-500 flex flex-col justify-center items-center space-y-8 md:hidden">
+        <button id="close-menu-btn" class="absolute top-6 right-6 text-white">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+        <a href="#about" class="text-2xl font-serif text-white hover:text-gold-400">Our Story</a>
+        <a href="#menu" class="text-2xl font-serif text-white hover:text-gold-400">The Menu</a>
+        <a href="#gallery" class="text-2xl font-serif text-white hover:text-gold-400">Gallery</a>
+        <a href="#reservation" class="text-2xl font-serif text-gold-400">Book a Table</a>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen w-full overflow-hidden">
+        <!-- Parallax Background -->
+        <div class="absolute inset-0 bg-hero-pattern bg-cover bg-center bg-fixed transform scale-105"></div>
+        
+        <!-- Gradient Overlay -->
+        <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-dark-900"></div>
+
+        <!-- Content -->
+        <div class="relative z-10 h-full flex flex-col justify-center items-center text-center px-4">
+            <p class="reveal-up text-gold-400 tracking-[0.3em] uppercase text-sm mb-4">Experience the Extraordinary</p>
+            <h1 class="reveal-up delay-100 font-serif text-5xl md:text-7xl lg:text-9xl text-white font-medium mb-8 leading-tight">
+                Taste the <br/><i class="font-serif italic text-gold-400">Divine</i>
+            </h1>
+            <p class="reveal-up delay-200 text-neutral-300 max-w-lg mx-auto font-light leading-relaxed mb-10">
+                A culinary journey where texture, flavor, and harmony meet in a symphony of elegance.
+            </p>
+            <div class="reveal-up delay-300 flex flex-col sm:flex-row gap-6">
+                <a href="#reservation" class="px-8 py-3 bg-gold-400 text-black font-bold tracking-widest uppercase text-xs hover:bg-white transition-colors duration-300">
+                    Book a Table
+                </a>
+                <a href="#menu" class="px-8 py-3 border border-white/30 text-white font-bold tracking-widest uppercase text-xs hover:bg-white hover:text-black transition-colors duration-300">
+                    View Menu
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce opacity-50">
+            <i data-lucide="chevron-down" class="w-6 h-6 text-white"></i>
+        </div>
+    </header>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 md:py-32 bg-dark-900 relative overflow-hidden">
+        <!-- Decorative Glow -->
+        <div class="absolute top-0 right-0 w-1/2 h-1/2 bg-gold-400/5 rounded-full blur-[120px]"></div>
+
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center relative z-10">
+            <div class="space-y-8 reveal-up">
+                <div class="flex items-center space-x-4">
+                    <div class="h-[1px] w-12 bg-gold-400"></div>
+                    <span class="text-gold-400 uppercase tracking-widest text-xs">Our Story</span>
+                </div>
+                <h2 class="font-serif text-4xl md:text-5xl text-white leading-tight">
+                    Tradition meets <br/> <span class="italic text-gray-400">Modernity</span>
+                </h2>
+                <p class="text-neutral-400 leading-relaxed font-light">
+                    Founded in 2012, Lumière was born from a desire to redefine fine dining. We source strictly seasonal ingredients from local artisans, blending classic French techniques with contemporary flair.
+                </p>
+                <p class="text-neutral-400 leading-relaxed font-light">
+                    Every dish tells a story, plated with precision and served with an understated elegance that allows the flavors to speak for themselves.
+                </p>
+                <div class="pt-4">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/e/e4/Signature_sample.svg" alt="Chef Signature" class="h-12 opacity-60 filter invert">
+                </div>
+            </div>
+            
+            <div class="relative reveal-up delay-200">
+                <div class="absolute -inset-4 border border-white/10 translate-x-4 translate-y-4 z-0"></div>
+                <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=1974&auto=format&fit=crop" alt="Fine Dining Interior" class="relative z-10 w-full h-[500px] object-cover grayscale hover:grayscale-0 transition-all duration-700 ease-in-out">
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="py-24 bg-dark-800 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal-up">
+                <span class="text-gold-400 uppercase tracking-widest text-xs block mb-4">Culinary Excellence</span>
+                <h2 class="font-serif text-4xl md:text-5xl text-white">Signature Menu</h2>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="flex justify-center flex-wrap gap-8 mb-16 reveal-up delay-100 border-b border-white/10 pb-6">
+                <button class="menu-filter active text-gold-400 uppercase text-xs tracking-[0.2em] transition-colors hover:text-white" data-filter="all">All</button>
+                <button class="menu-filter text-neutral-500 uppercase text-xs tracking-[0.2em] transition-colors hover:text-white" data-filter="starters">Starters</button>
+                <button class="menu-filter text-neutral-500 uppercase text-xs tracking-[0.2em] transition-colors hover:text-white" data-filter="mains">Mains</button>
+                <button class="menu-filter text-neutral-500 uppercase text-xs tracking-[0.2em] transition-colors hover:text-white" data-filter="desserts">Desserts</button>
+            </div>
+
+            <!-- Menu Grid -->
+            <div class="grid md:grid-cols-2 gap-x-12 gap-y-12" id="menu-grid">
+                
+                <!-- Item 1 -->
+                <div class="menu-item group flex gap-6 items-start reveal-up" data-category="starters">
+                    <div class="w-24 h-24 overflow-hidden rounded-sm flex-shrink-0">
+                        <img src="https://images.unsplash.com/photo-1626804475297-411d863b67ab?q=80&w=300&auto=format&fit=crop" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" alt="Dish">
+                    </div>
+                    <div class="flex-1 border-b border-white/10 pb-6">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-xl text-white group-hover:text-gold-400 transition-colors">Scallop Carpaccio</h3>
+                            <span class="text-gold-400 font-serif italic">$24</span>
+                        </div>
+                        <p class="text-neutral-500 text-sm font-light">Truffle oil, lemon zest, edible flowers, and micro-greens.</p>
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="menu-item group flex gap-6 items-start reveal-up delay-100" data-category="mains">
+                    <div class="w-24 h-24 overflow-hidden rounded-sm flex-shrink-0">
+                        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=300&auto=format&fit=crop" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" alt="Dish">
+                    </div>
+                    <div class="flex-1 border-b border-white/10 pb-6">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-xl text-white group-hover:text-gold-400 transition-colors">Wagyu Ribeye</h3>
+                            <span class="text-gold-400 font-serif italic">$85</span>
+                        </div>
+                        <p class="text-neutral-500 text-sm font-light">A5 grade, potato pavé, charred seasonal vegetables, red wine reduction.</p>
+                    </div>
+                </div>
+
+                 <!-- Item 3 -->
+                 <div class="menu-item group flex gap-6 items-start reveal-up" data-category="starters">
+                    <div class="w-24 h-24 overflow-hidden rounded-sm flex-shrink-0">
+                        <img src="https://images.unsplash.com/photo-1625938145744-e38051524294?q=80&w=300&auto=format&fit=crop" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" alt="Dish">
+                    </div>
+                    <div class="flex-1 border-b border-white/10 pb-6">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-xl text-white group-hover:text-gold-400 transition-colors">Foie Gras Terrine</h3>
+                            <span class="text-gold-400 font-serif italic">$32</span>
+                        </div>
+                        <p class="text-neutral-500 text-sm font-light">Fig jam, toasted brioche, balsamic glaze.</p>
+                    </div>
+                </div>
+
+                <!-- Item 4 -->
+                <div class="menu-item group flex gap-6 items-start reveal-up delay-100" data-category="mains">
+                    <div class="w-24 h-24 overflow-hidden rounded-sm flex-shrink-0">
+                        <img src="https://images.unsplash.com/photo-1534939561126-855b8675edd7?q=80&w=300&auto=format&fit=crop" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" alt="Dish">
+                    </div>
+                    <div class="flex-1 border-b border-white/10 pb-6">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-xl text-white group-hover:text-gold-400 transition-colors">Pan-Seared Sea Bass</h3>
+                            <span class="text-gold-400 font-serif italic">$48</span>
+                        </div>
+                        <p class="text-neutral-500 text-sm font-light">Saffron risotto, asparagus, lemon butter sauce.</p>
+                    </div>
+                </div>
+
+                <!-- Item 5 -->
+                <div class="menu-item group flex gap-6 items-start reveal-up" data-category="desserts">
+                    <div class="w-24 h-24 overflow-hidden rounded-sm flex-shrink-0">
+                        <img src="https://images.unsplash.com/photo-1579372786545-d24232daf58c?q=80&w=300&auto=format&fit=crop" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" alt="Dish">
+                    </div>
+                    <div class="flex-1 border-b border-white/10 pb-6">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-xl text-white group-hover:text-gold-400 transition-colors">Gold Leaf Chocolate</h3>
+                            <span class="text-gold-400 font-serif italic">$22</span>
+                        </div>
+                        <p class="text-neutral-500 text-sm font-light">Dark chocolate sphere, raspberry coulis, 24k gold leaf.</p>
+                    </div>
+                </div>
+
+                <!-- Item 6 -->
+                <div class="menu-item group flex gap-6 items-start reveal-up delay-100" data-category="desserts">
+                    <div class="w-24 h-24 overflow-hidden rounded-sm flex-shrink-0">
+                        <img src="https://images.unsplash.com/photo-1551024601-564d6d67e81b?q=80&w=300&auto=format&fit=crop" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500" alt="Dish">
+                    </div>
+                    <div class="flex-1 border-b border-white/10 pb-6">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="font-serif text-xl text-white group-hover:text-gold-400 transition-colors">Lemon Basil Tart</h3>
+                            <span class="text-gold-400 font-serif italic">$18</span>
+                        </div>
+                        <p class="text-neutral-500 text-sm font-light">Meringue shards, basil gel, citrus crumbs.</p>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="mt-16 text-center">
+                <a href="#" class="inline-block text-white text-xs tracking-[0.2em] border-b border-gold-400 pb-1 hover:text-gold-400 transition-colors">VIEW FULL MENU</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chef Section -->
+    <section class="h-[80vh] relative flex items-center bg-fixed bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1629853381615-56037f3743c3?q=80&w=2670&auto=format&fit=crop');">
+        <div class="absolute inset-0 bg-black/70"></div>
+        <div class="max-w-7xl mx-auto px-6 relative z-10 w-full flex justify-end">
+            <div class="glass p-10 md:p-16 md:w-1/2 reveal-up">
+                <span class="text-gold-400 uppercase tracking-widest text-xs mb-4 block">Head Chef</span>
+                <h2 class="font-serif text-4xl text-white mb-6">Antoine Rutherfurd</h2>
+                <p class="text-neutral-300 font-light leading-relaxed mb-8">
+                    "Cooking is not just about ingredients, recipes, and cooking. It's about harnessing imagination, empowerment, and creativity."
+                </p>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/e/e4/Signature_sample.svg" alt="Signature" class="h-10 filter invert opacity-80">
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="py-24 bg-dark-900">
+        <div class="max-w-7xl mx-auto px-6 mb-12 flex justify-between items-end reveal-up">
+            <div>
+                <span class="text-gold-400 uppercase tracking-widest text-xs block mb-2">Atmosphere</span>
+                <h2 class="font-serif text-4xl text-white">Visual Journey</h2>
+            </div>
+            <div class="hidden md:flex gap-2">
+                <button class="p-2 border border-white/10 rounded-full hover:bg-white/10 transition-colors"><i data-lucide="arrow-left" class="w-4 h-4 text-white"></i></button>
+                <button class="p-2 border border-white/10 rounded-full hover:bg-white/10 transition-colors"><i data-lucide="arrow-right" class="w-4 h-4 text-white"></i></button>
+            </div>
+        </div>
+
+        <!-- Scrolling Grid -->
+        <div class="overflow-x-auto no-scrollbar pb-8 px-6">
+            <div class="flex gap-6 min-w-max">
+                <!-- Image 1 -->
+                <div class="relative w-72 md:w-96 aspect-[3/4] group overflow-hidden cursor-pointer reveal-up delay-100">
+                    <img src="https://images.unsplash.com/photo-1550966871-3ed3c47e2ce2?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Interior">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span class="font-serif italic text-white text-xl">Interior</span>
+                    </div>
+                </div>
+                 <!-- Image 2 -->
+                 <div class="relative w-72 md:w-96 aspect-[3/4] group overflow-hidden cursor-pointer reveal-up delay-200">
+                    <img src="https://images.unsplash.com/photo-1512132411229-c30391241dd8?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Plating">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span class="font-serif italic text-white text-xl">Plating</span>
+                    </div>
+                </div>
+                 <!-- Image 3 -->
+                 <div class="relative w-72 md:w-96 aspect-[3/4] group overflow-hidden cursor-pointer reveal-up delay-300">
+                    <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Details">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span class="font-serif italic text-white text-xl">Details</span>
+                    </div>
+                </div>
+                 <!-- Image 4 -->
+                 <div class="relative w-72 md:w-96 aspect-[3/4] group overflow-hidden cursor-pointer reveal-up delay-100">
+                    <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?q=80&w=1000&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="Wine">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span class="font-serif italic text-white text-xl">Sommelier</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-24 bg-dark-800">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <div class="mb-8 text-gold-400">
+                <i data-lucide="star" class="inline w-4 h-4 fill-current"></i>
+                <i data-lucide="star" class="inline w-4 h-4 fill-current"></i>
+                <i data-lucide="star" class="inline w-4 h-4 fill-current"></i>
+                <i data-lucide="star" class="inline w-4 h-4 fill-current"></i>
+                <i data-lucide="star" class="inline w-4 h-4 fill-current"></i>
+            </div>
+            <h3 class="reveal-up font-serif text-2xl md:text-4xl text-white italic leading-relaxed mb-8">
+                "An unforgettable evening. The balance of flavors in the Wagyu dish was absolute perfection, and the service was impeccable."
+            </h3>
+            <div class="reveal-up delay-100">
+                <p class="text-white uppercase tracking-widest text-xs font-bold">Jonathan Gold</p>
+                <p class="text-neutral-500 text-xs mt-1">Food Critic, The Times</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reservation Section -->
+    <section id="reservation" class="py-24 bg-dark-900 relative">
+        <div class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+        
+        <div class="max-w-xl mx-auto px-6 relative z-10">
+            <div class="text-center mb-12 reveal-up">
+                <span class="text-gold-400 uppercase tracking-widest text-xs block mb-2">Reservations</span>
+                <h2 class="font-serif text-4xl text-white">Book Your Table</h2>
+            </div>
+
+            <form class="space-y-8 reveal-up delay-100" onsubmit="event.preventDefault(); alert('Thank you. Your request has been received.');">
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="relative group">
+                        <input type="text" placeholder="Name" class="w-full bg-transparent border-b border-white/20 py-4 text-white focus:outline-none focus:border-gold-400 transition-colors placeholder-neutral-600">
+                    </div>
+                    <div class="relative group">
+                        <input type="tel" placeholder="Phone" class="w-full bg-transparent border-b border-white/20 py-4 text-white focus:outline-none focus:border-gold-400 transition-colors placeholder-neutral-600">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="relative group">
+                        <input type="date" class="w-full bg-transparent border-b border-white/20 py-4 text-white focus:outline-none focus:border-gold-400 transition-colors text-neutral-400">
+                    </div>
+                    <div class="relative group">
+                        <select class="w-full bg-transparent border-b border-white/20 py-4 text-white focus:outline-none focus:border-gold-400 transition-colors child:bg-black child:text-white appearance-none">
+                            <option value="" disabled selected>Guests</option>
+                            <option value="1">1 Person</option>
+                            <option value="2">2 People</option>
+                            <option value="3">3 People</option>
+                            <option value="4+">4+ People</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="relative group">
+                    <input type="time" class="w-full bg-transparent border-b border-white/20 py-4 text-white focus:outline-none focus:border-gold-400 transition-colors text-neutral-400">
+                </div>
+
+                <div class="pt-6 text-center">
+                    <button type="submit" class="w-full md:w-auto px-12 py-4 bg-white text-black font-bold uppercase tracking-widest text-xs hover:bg-gold-400 transition-colors duration-300">
+                        Confirm Booking
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black py-16 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-12 text-center md:text-left">
+            
+            <!-- Contact -->
+            <div class="space-y-4">
+                <h4 class="text-white font-serif text-lg mb-6">Contact</h4>
+                <p class="text-neutral-500 text-sm leading-relaxed">
+                    123 Culinary Avenue, <br>
+                    New York, NY 10012
+                </p>
+                <p class="text-neutral-500 text-sm">
+                    +1 (212) 555-0199 <br>
+                    reservations@lumiere.com
+                </p>
+            </div>
+
+            <!-- Logo Center -->
+            <div class="flex flex-col items-center justify-center">
+                <a href="#" class="text-3xl font-serif font-bold tracking-widest text-white mb-4">
+                    LUMIÈRE<span class="text-gold-400">.</span>
+                </a>
+                <div class="flex space-x-6">
+                    <a href="#" class="text-neutral-500 hover:text-white transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                    <a href="#" class="text-neutral-500 hover:text-white transition-colors"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+                    <a href="#" class="text-neutral-500 hover:text-white transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                </div>
+            </div>
+
+            <!-- Hours -->
+            <div class="space-y-4 md:text-right">
+                <h4 class="text-white font-serif text-lg mb-6">Hours</h4>
+                <div class="text-neutral-500 text-sm space-y-2">
+                    <p><span class="text-neutral-300">Mon-Thu:</span> 5pm - 10pm</p>
+                    <p><span class="text-neutral-300">Fri-Sat:</span> 5pm - 11pm</p>
+                    <p><span class="text-neutral-300">Sun:</span> 4pm - 9:30pm</p>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-16 text-neutral-700 text-xs uppercase tracking-widest">
+            &copy; 2024 Lumière Restaurant. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // 1. Navigation Scroll Effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('glass', 'py-4');
+                navbar.classList.remove('py-6');
+            } else {
+                navbar.classList.remove('glass', 'py-4');
+                navbar.classList.add('py-6');
+            }
+        });
+
+        // 2. Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const closeBtn = document.getElementById('close-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = mobileMenu.querySelectorAll('a');
+
+        function toggleMenu() {
+            mobileMenu.classList.toggle('translate-x-full');
+            document.body.classList.toggle('overflow-hidden');
+        }
+
+        mobileBtn.addEventListener('click', toggleMenu);
+        closeBtn.addEventListener('click', toggleMenu);
+        
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', toggleMenu);
+        });
+
+        // 3. Reveal on Scroll Animation
+        const revealElements = document.querySelectorAll('.reveal-up');
+        
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, {
+            threshold: 0.15,
+            rootMargin: "0px 0px -50px 0px"
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // 4. Menu Filtering
+        const filterBtns = document.querySelectorAll('.menu-filter');
+        const menuItems = document.querySelectorAll('.menu-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons
+                filterBtns.forEach(b => {
+                    b.classList.remove('active', 'text-gold-400');
+                    b.classList.add('text-neutral-500');
+                });
+                // Add active class to clicked button
+                btn.classList.add('active', 'text-gold-400');
+                btn.classList.remove('text-neutral-500');
+
+                const filterValue = btn.getAttribute('data-filter');
+
+                menuItems.forEach(item => {
+                    if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
+                        item.style.display = 'flex';
+                        // Small timeout to allow display change before opacity
+                        setTimeout(() => {
+                            item.style.opacity = '1';
+                            item.style.transform = 'translateY(0)';
+                        }, 50);
+                    } else {
+                        item.style.opacity = '0';
+                        item.style.transform = 'translateY(20px)';
+                        setTimeout(() => {
+                            item.style.display = 'none';
+                        }, 300);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
